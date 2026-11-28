@@ -125,3 +125,22 @@ header nav{display:flex;gap:.4rem}
 .stk img{width:150px;height:150px;object-fit:contain;display:block}
 .stk small{display:block;font-size:.68rem;color:var(--mute);text-align:right}
 .stk .gone{font-size:.85rem;color:var(--mute);font-style:italic}
+
+/* Visor de recuerdos */
+.overlay{background:#0b0610}
+.vbox{max-height:100%;overflow-y:auto}
+.vid{width:100%;max-height:76vh;background:#000;border-radius:8px;display:block}
+.vbox iframe{aspect-ratio:auto;height:min(76vh,600px)}
+.vbar{flex-wrap:wrap}
+.alink{font:400 .9rem "DM Sans",sans-serif;margin-left:.8rem;color:var(--gold)}
+
+/* Celular: barra superior más compacta */
+@media (max-width:640px){
+  header{flex-wrap:wrap;gap:.4rem .6rem;padding:.6rem .8rem}
+  .brand{font-size:1.35rem;white-space:nowrap;flex:1 1 100%}
+  header nav{order:2}
+  .status{order:3;font-size:.78rem;flex:1}
+  header>.btn{order:4;padding:.35rem .9rem}
+  .vid{max-height:68vh}
+  .vbox iframe{height:68vh}
+}
