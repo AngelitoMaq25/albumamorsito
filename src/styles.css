@@ -144,3 +144,9 @@ header nav{display:flex;gap:.4rem}
   .vid{max-height:68vh}
   .vbox iframe{height:68vh}
 }
+
+/* App instalada en el celular */
+body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+header{padding-top:calc(.7rem + env(safe-area-inset-top))}
+.chat{height:calc(100dvh - 62px - env(safe-area-inset-top));padding-bottom:calc(.8rem + env(safe-area-inset-bottom))}
+.controls{padding-bottom:calc(2.5rem + env(safe-area-inset-bottom))}
