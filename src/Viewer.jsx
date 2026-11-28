@@ -1,16 +1,55 @@
-import { useState } from "react";
-import { ref, remove } from "firebase/database";
+import { useEffect, useState } from "react";
+import { ref, remove, set, push, onValue, serverTimestamp } from "firebase/database";
 import { db } from "./firebase";
 import { thumb } from "./utils";
 
-export default function Viewer({ m, onClose }) {
+const OPCIONES = ["❤️", "😂", "😍", "🥹", "🔥", "👏"];
+
+export default function Viewer({ m, user, onClose }) {
   const [drive, setDrive] = useState(false); // true = usar el reproductor de Drive
+  const [rs, setRs] = useState({});
+  const [cs, setCs] = useState([]);
+  const [txt, setTxt] = useState("");
+
+  useEffect(() => {
+    const o1 = onValue(ref(db, `reacts/${m.id}`), (s) => setRs(s.val() || {}));
+    const o2 = onValue(ref(db, `comments/${m.id}`), (s) => {
+      const l = [];
+      s.forEach((c) => { l.push({ id: c.key, ...c.val() }); });
+      l.sort((a, b) => (a.createdAt || Date.now()) - (b.createdAt || Date.now()));
+      setCs(l);
+    });
+    return () => { o1(); o2(); };
+  }, [m.id]);
 
   async function del() {
     if (confirm("¿Eliminar este recuerdo del álbum? (el archivo sigue en tu Drive)")) {
-      await remove(ref(db, "memories/" + m.id));
+      await Promise.all([
+        remove(ref(db, "memories/" + m.id)),
+        remove(ref(db, "reacts/" + m.id)),
+        remove(ref(db, "comments/" + m.id))
+      ]);
       onClose();
     }
+  }
+
+  const mine = rs[user.uid];
+  const count = (e) => Object.values(rs).filter((x) => x === e).length;
+
+  async function react(e) {
+    const r = ref(db, `reacts/${m.id}/${user.uid}`);
+    if (mine === e) await remove(r);
+    else await set(r, e);
+  }
+
+  async function comentar(ev) {
+    ev.preventDefault();
+    const text = txt.trim();
+    if (!text) return;
+    setTxt("");
+    await push(ref(db, `comments/${m.id}`), {
+      text, uid: user.uid, name: user.displayName || "", createdAt: serverTimestamp()
+    });
   }
 
   const video = m.tipo === "video";
@@ -40,12 +79,7 @@ export default function Viewer({ m, onClose }) {
           <span>
             {m.titulo}
             {video && (
-              <a
-                href={`https://drive.google.com/file/d/${m.driveId}/view`}
-                target="_blank"
-                rel="noreferrer"
-                className="alink"
-              >
+              <a href={`https://drive.google.com/file/d/${m.driveId}/view`} target="_blank" rel="noreferrer" className="alink">
                 Abrir en Drive ↗
               </a>
             )}
@@ -54,6 +88,38 @@ export default function Viewer({ m, onClose }) {
             <button className="btn ghost" onClick={del}>Eliminar</button>
             <button className="btn" onClick={onClose}>Cerrar</button>
           </span>
+        </div>
+
+        <div className="social">
+          <div className="reacts">
+            {OPCIONES.map((e) => (
+              <button key={e} className={mine === e ? "on" : ""} onClick={() => react(e)} aria-label={"Reaccionar " + e}>
+                {e}{count(e) > 0 && <small>{count(e)}</small>}
+              </button>
+            ))}
+          </div>
+
+          {cs.length > 0 && (
+            <div className="cms">
+              {cs.map((c) => (
+                <div key={c.id} className="cm">
+                  <b>{c.uid === user.uid ? "Tú" : (c.name || "").split(" ")[0] || "Ella/Él"}</b>
+                  {c.text}
+                  <small>
+                    {new Date(c.createdAt || Date.now()).toLocaleDateString("es", { day: "numeric", month: "short" })}
+                  </small>
+                  {c.uid === user.uid && (
+                    <i title="Borrar" onClick={() => remove(ref(db, `comments/${m.id}/${c.id}`))}>×</i>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <form className="cform" onSubmit={comentar}>
+            <input placeholder="Escribe un comentario…" maxLength={300} autoComplete="off" value={txt} onChange={(e) => setTxt(e.target.value)} />
+            <button className="btn">Enviar</button>
+          </form>
         </div>
       </div>
     </div>

@@ -150,3 +150,36 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 header{padding-top:calc(.7rem + env(safe-area-inset-top))}
 .chat{height:calc(100dvh - 62px - env(safe-area-inset-top));padding-bottom:calc(.8rem + env(safe-area-inset-bottom))}
 .controls{padding-bottom:calc(2.5rem + env(safe-area-inset-bottom))}
+
+/* Libro de una sola página (celular) */
+.single{display:grid;place-items:center;padding:1.2rem 0 .6rem;touch-action:pan-y}
+.sheet{position:relative;width:min(88vw,400px);aspect-ratio:.72;display:grid;place-items:center;padding:8%;color:var(--ink);border-radius:8px;overflow:hidden;
+  box-shadow:0 25px 45px -22px #000,0 0 0 2px #8a2f5255;animation:slideN .35s ease;
+  background:repeating-linear-gradient(0deg,transparent 0 27px,#c9a97d26 27px 28px),var(--cream)}
+.sheet.prev{animation-name:slideP}
+.sheet.cover{background:radial-gradient(circle at 30% 20%,var(--wine2),var(--wine) 70%);color:var(--gold);text-align:center}
+.sheet.cover::after{content:"";position:absolute;inset:6%;border:1.5px solid var(--gold);border-radius:4px;opacity:.65;pointer-events:none}
+@keyframes slideN{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes slideP{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.hint{text-align:center;color:var(--mute);font-size:.8rem;margin-top:-1.4rem;padding-bottom:1.2rem}
+.cap .meta{display:block;font:400 .85rem "DM Sans",sans-serif;color:#8a7380;margin-top:.1rem}
+
+/* Reacciones y comentarios */
+.vbox{max-height:calc(100dvh - 2rem)}
+.vid{max-height:58vh}
+.vbox iframe{height:min(58vh,520px)}
+.social{display:grid;gap:.7rem;padding-bottom:.5rem}
+.reacts{display:flex;gap:.4rem;flex-wrap:wrap}
+.reacts button{background:#ffffff14;border:1px solid #ffffff2a;border-radius:99px;padding:.25rem .75rem;font-size:1.15rem;cursor:pointer;color:var(--cream)}
+.reacts button.on{border-color:var(--gold);background:#e3c07f26}
+.reacts button small{font-size:.8rem;margin-left:.3rem;color:var(--mute)}
+.cms{display:grid;gap:.4rem;max-height:190px;overflow-y:auto}
+.cm{background:#ffffff12;border-radius:12px;padding:.45rem .7rem;font-size:.95rem;overflow-wrap:anywhere}
+.cm b{color:var(--gold);font-weight:500;margin-right:.45rem}
+.cm small{color:var(--mute);margin-left:.5rem;font-size:.7rem}
+.cm i{float:right;cursor:pointer;color:var(--mute);font-style:normal;padding-left:.6rem}
+.cform{display:flex;gap:.5rem}
+@media (max-width:640px){
+  .vid{max-height:42vh}
+  .vbox iframe{height:42vh}
+}
