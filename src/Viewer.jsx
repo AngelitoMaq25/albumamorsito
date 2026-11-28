@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ref, remove, set, push, onValue, serverTimestamp } from "firebase/database";
 import { db } from "./firebase";
 import { thumb } from "./utils";
@@ -10,6 +11,12 @@ export default function Viewer({ m, user, onClose }) {
   const [rs, setRs] = useState({});
   const [cs, setCs] = useState([]);
   const [txt, setTxt] = useState("");
+
+  // Mientras el visor está abierto: oculta la barra de arriba y bloquea el scroll de atrás
+  useEffect(() => {
+    document.body.classList.add("viewing");
+    return () => document.body.classList.remove("viewing");
+  }, []);
 
   useEffect(() => {
     const o1 = onValue(ref(db, `reacts/${m.id}`), (s) => setRs(s.val() || {}));
@@ -53,8 +60,9 @@ export default function Viewer({ m, user, onClose }) {
   }
 
   const video = m.tipo === "video";
-  return (
-    <div className="overlay" onClick={onClose}>
+  return createPortal(
+    <div className="overlay vover" onClick={onClose}>
+      <button className="vclose" onClick={onClose} aria-label="Cerrar">✕</button>
       <div className="vbox" onClick={(e) => e.stopPropagation()}>
         {!video && <img src={thumb(m.driveId, 2000)} alt={m.titulo} referrerPolicy="no-referrer" />}
 
@@ -122,6 +130,7 @@ export default function Viewer({ m, user, onClose }) {
           </form>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

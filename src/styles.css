@@ -183,3 +183,31 @@ header{padding-top:calc(.7rem + env(safe-area-inset-top))}
   .vid{max-height:42vh}
   .vbox iframe{height:42vh}
 }
+
+/* Hojas: la animación la maneja el código, no el CSS */
+.leaf{transition:none}
+.face{backface-visibility:visible}
+
+/* Permitir arrastrar con el dedo o el mouse */
+.stage,.book,.single{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.book{cursor:grab}
+.book:active{cursor:grabbing}
+.book img,.single img{-webkit-user-drag:none;user-drag:none}
+.sheet{will-change:transform}
+.hint{margin-top:-.6rem;padding-bottom:1.5rem}
+
+/* Visor de recuerdos: pantalla completa, sin barra encima */
+body.viewing{overflow:hidden}
+body.viewing header{display:none}
+.vover{display:block;overflow-y:auto;overscroll-behavior:contain;z-index:1000;
+  padding:calc(3rem + env(safe-area-inset-top)) .8rem calc(1rem + env(safe-area-inset-bottom))}
+.vover .vbox{margin:0 auto;max-height:none;overflow:visible;width:min(1000px,100%)}
+.vover .vbox img{max-height:64dvh}
+.vover .vid{max-height:64dvh}
+.vover .vbox iframe{height:min(64dvh,520px)}
+.vclose{position:fixed;top:calc(.6rem + env(safe-area-inset-top));right:.7rem;z-index:5;width:42px;height:42px;border-radius:50%;
+  border:1px solid #ffffff40;background:#000a;color:#fff;font-size:1.1rem;cursor:pointer}
+@media (max-width:640px){
+  .vover .vbox img,.vover .vid{max-height:52dvh}
+  .vover .vbox iframe{height:52dvh}
+}
