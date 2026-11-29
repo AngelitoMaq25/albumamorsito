@@ -42,7 +42,8 @@ function Polaroid({ m, i, info, onOpen }) {
   return (
     <div className="mem" style={{ "--r": [-1.5, 1, -0.5, 1.4][i % 4] + "deg" }}>
       <button className="pic" aria-label={"Abrir " + m.titulo} onClick={(e) => { e.stopPropagation(); onOpen(m); }}>
-        <img loading="lazy" draggable={false} referrerPolicy="no-referrer" src={thumb(m.driveId)} alt={m.titulo} />
+        <img className="bg" aria-hidden="true" draggable={false} referrerPolicy="no-referrer" src={thumb(m.driveId)} alt="" />
+        <img className="fg" loading="lazy" draggable={false} referrerPolicy="no-referrer" src={thumb(m.driveId)} alt={m.titulo} />
         {m.tipo === "video" && <span className="play"><i /></span>}
       </button>
       <div className="cap">
@@ -139,13 +140,17 @@ export default function Book({ user, active }) {
     raf.current[i] = requestAnimationFrame(step);
   }
 
-  useLayoutEffect(() => {
+    useLayoutEffect(() => {
     if (narrow) { ang.current = []; return; }
+    ang.current.length = Math.min(ang.current.length, leaves);
     for (let i = 0; i < leaves; i++) {
       const t = i < c ? -180 : 0;
       const a = ang.current[i];
       if (a === undefined) paint(i, t);
-      else if (a !== t && !dragging.current) animate(i, t);
+      else {
+        paint(i, a); // reacomoda las capas si cambió la cantidad de hojas
+        if (a !== t && !dragging.current) animate(i, t);
+      }
     }
   }, [c, leaves, narrow]);
 
