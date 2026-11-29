@@ -52,10 +52,10 @@ async function carpetaPara(tipo) {
   return buscarOCrear(tipo === "video" ? "Videos" : "Fotos", album);
 }
 
-export async function subirADrive(file, progreso) {
+export async function subirADrive(file, progreso, sub) {
   await token();
   const tipo = file.type.startsWith("video") ? "video" : "foto";
-  const parent = await carpetaPara(tipo);
+  const parent = sub ? await buscarOCrear(sub, await buscarOCrear("Album")) : await carpetaPara(tipo);
   const init = await api("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id", {
     method: "POST",
     headers: { "X-Upload-Content-Type": file.type || "application/octet-stream" },

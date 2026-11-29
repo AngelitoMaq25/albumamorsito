@@ -55,7 +55,7 @@ export default function App() {
         <button className="btn ghost" onClick={() => signOut(auth)}>Salir</button>
       </header>
       <div hidden={tab !== "album"}><Book user={user} active={tab === "album"} /></div>
-      {tab === "chat" && <Chat user={user} />}
+      {tab === "chat" && <Chat user={user} partner={partner} st={st} />}
     </>
   );
 }

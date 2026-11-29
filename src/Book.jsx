@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ref, onValue } from "firebase/database";
+import { ref, onValue, set, remove } from "firebase/database";
 import { db } from "./firebase";
 import { CONFIG } from "./config";
 import { thumb, fmt } from "./utils";
@@ -38,7 +38,7 @@ function Counter() {
   );
 }
 
-function Polaroid({ m, i, info, onOpen }) {
+function Polaroid({ m, i, info, mine, onOpen, onHeart }) {
   return (
     <div className="mem" style={{ "--r": [-1.5, 1, -0.5, 1.4][i % 4] + "deg" }}>
       <button className="pic" aria-label={"Abrir " + m.titulo} onClick={(e) => { e.stopPropagation(); onOpen(m); }}>
@@ -49,9 +49,20 @@ function Polaroid({ m, i, info, onOpen }) {
       <div className="cap">
         {m.titulo}
         <small>{fmt(m.fecha)}</small>
-        {(info.emojis.length > 0 || info.n > 0) && (
-          <span className="meta">{info.emojis.join("")}{info.n > 0 && ` 💬 ${info.n}`}</span>
-        )}
+        <span className="meta">
+          <button
+            className={"heart" + (mine === "❤️" ? " on" : "")}
+            onClick={(e) => { e.stopPropagation(); onHeart(m.id, mine); }}
+            aria-label="Me encanta"
+          >
+            {mine === "❤️" ? "❤️" : "🤍"}
+          </button>
+          {info.total > 0 && <span>{info.total}</span>}
+          {info.emojis.filter((x) => x !== "❤️").join("")}
+          <button className="cmt" onClick={(e) => { e.stopPropagation(); onOpen(m); }} aria-label="Ver comentarios">
+            💬 {info.n}
+          </button>
+        </span>
       </div>
     </div>
   );
@@ -96,18 +107,25 @@ export default function Book({ user, active }) {
   const pages = useMemo(() => {
     const info = (id) => ({
       emojis: [...new Set(Object.values(reacts[id] || {}))],
+      total: Object.keys(reacts[id] || {}).length,
       n: Object.keys(comments[id] || {}).length
     });
+    const heart = (id, mine) => {
+      const r = ref(db, `reacts/${id}/${user.uid}`);
+      return mine === "❤️" ? remove(r) : set(r, "❤️");
+    };
     const p = [
       { cover: true, node: <div className="ct"><small>Nuestro álbum</small><h2>{CONFIG.nombres[0]}<i>&amp;</i>{CONFIG.nombres[1]}</h2><p>desde {fmt(CONFIG.desde)}</p></div> },
       { node: <Counter /> },
-      ...mems.map((m, i) => ({ node: <Polaroid m={m} i={i} info={info(m.id)} onOpen={setView} /> }))
+      ...mems.map((m, i) => ({
+        node: <Polaroid m={m} i={i} info={info(m.id)} mine={reacts[m.id]?.[user.uid]} onOpen={setView} onHeart={heart} />
+      }))
     ];
     if (!mems.length) p.push({ node: <div className="note"><p>Aquí empezará nuestra historia.<br />Toca «Agregar recuerdo».</p></div> });
     if (p.length % 2 === 0) p.push({ node: <div className="note"><p>Y lo que sigue<br />lo escribimos juntos</p></div> });
     p.push({ cover: true, node: <div className="ct"><p>Fin… por ahora</p></div> });
     return p;
-  }, [mems, reacts, comments]);
+  }, [mems, reacts, comments, user.uid]);
 
   const total = pages.length;
   const leaves = total / 2;
@@ -140,7 +158,7 @@ export default function Book({ user, active }) {
     raf.current[i] = requestAnimationFrame(step);
   }
 
-    useLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (narrow) { ang.current = []; return; }
     ang.current.length = Math.min(ang.current.length, leaves);
     for (let i = 0; i < leaves; i++) {
