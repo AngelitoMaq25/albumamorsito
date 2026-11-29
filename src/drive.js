@@ -7,7 +7,7 @@ const token = () =>
   new Promise((ok, no) => {
     if (tok && Date.now() < exp) return ok(tok);
     if (!CONFIG.googleClientId || !window.google)
-       return no(new Error("Falta googleClientId en src/config.js."));
+      return no(new Error("Falta googleClientId en src/config.js."));
     window.google.accounts.oauth2
       .initTokenClient({
         client_id: CONFIG.googleClientId,
@@ -52,7 +52,13 @@ async function carpetaPara(tipo) {
   return buscarOCrear(tipo === "video" ? "Videos" : "Fotos", album);
 }
 
+// sub: nombre de otra subcarpeta de Album (por ejemplo "Chat")
 export async function subirADrive(file, progreso, sub) {
+  try {
+    await file.slice(0, 1024).arrayBuffer();
+  } catch (e) {
+    throw new Error("No se puede leer el archivo. Cópialo a Descargas o a la Galería del teléfono, y elígelo de nuevo.");
+  }
   await token();
   const tipo = file.type.startsWith("video") ? "video" : "foto";
   const parent = sub ? await buscarOCrear(sub, await buscarOCrear("Album")) : await carpetaPara(tipo);
@@ -66,8 +72,18 @@ export async function subirADrive(file, progreso, sub) {
     const x = new XMLHttpRequest();
     x.open("PUT", url);
     x.upload.onprogress = (e) => e.lengthComputable && progreso(Math.round((e.loaded / e.total) * 100));
-    x.onload = () => (x.status < 300 ? ok(JSON.parse(x.responseText).id) : no(new Error("Falló la subida (" + x.status + ")")));
-    x.onerror = () => no(new Error("Se cortó la conexión al subir"));
+    x.onload = () => {
+      if (x.status < 300) return ok(JSON.parse(x.responseText).id);
+      let r = "";
+      try { r = JSON.parse(x.responseText).error.errors[0].reason; } catch (e) { /* sin detalle */ }
+      const txt = {
+        storageQuotaExceeded: "Tu Google Drive está lleno. Libera espacio (y vacía la papelera) o sube desde otra cuenta.",
+        userRateLimitExceeded: "Demasiadas subidas seguidas. Espera unos minutos.",
+        rateLimitExceeded: "Demasiadas subidas seguidas. Espera unos minutos."
+      }[r];
+      no(new Error(txt || "Falló la subida (" + x.status + (r ? ": " + r : "") + ")"));
+    };
+    x.onerror = () => no(new Error("Se cortó la subida. Revisa tu internet y que el archivo no se haya movido ni borrado mientras subía."));
     x.send(file);
   });
   await api(`https://www.googleapis.com/drive/v3/files/${id}/permissions`, {
